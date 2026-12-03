@@ -211,6 +211,18 @@
         </ul>
       </div>
       <div class="card">
+        <h3>Sewa Memory Card</h3>
+        <div class="price">Rp10.000 <small>/ hari</small></div>
+        <div class="tier">
+          <div><span>Memory saja</span><b>Rp10.000 /hari</b></div>
+          <div><span>+ Kabel pindah foto</span><b>Rp15.000 /hari</b></div>
+        </div>
+        <ul>
+          <li>Memory card 64GB saja, tanpa kamera</li>
+          <li>Opsional tambah kabel/adapter pemindah foto</li>
+        </ul>
+      </div>
+      <div class="card">
         <h3>Recovery Foto Terhapus</h3>
         <div class="price"><span class="coret">Rp100.000</span>Rp70.000<span class="disc">DISKON 30%</span></div>
         <ul>
@@ -260,6 +272,8 @@
       </select>
 
       <label class="check"><input type="checkbox" id="tripodExtra"> Tambah tripod terpisah (+Rp10.000/hari)</label>
+      <label class="check"><input type="checkbox" id="memoriExtra"> Tambah memory card saja (+Rp10.000/hari)</label>
+      <label class="check"><input type="checkbox" id="memoriKabelExtra"> Tambah memory card + kabel pindah foto (+Rp15.000/hari)</label>
 
       <div class="total">
         <span>Total estimasi</span>
@@ -302,6 +316,8 @@
   const NOMOR_WA   = "6285267635234";   // format: 62 + nomor tanpa 0 di depan
   const HARGA_KAMERA = 130000;          // harga normal per hari
   const HARGA_TRIPOD = 10000;           // per hari (tripod tambahan / terpisah)
+  const HARGA_MEMORI = 10000;           // per hari (memory card saja)
+  const HARGA_MEMORI_KABEL = 15000;     // per hari (memory card + kabel pindah foto)
   // Harga kamera per hari sesuai lama sewa: [minimal hari, harga per hari]
   // Urutkan dari hari terbesar ke terkecil.
   const TIER = [
@@ -333,22 +349,34 @@
     })(t0);
   }
 
+  $("memoriExtra").addEventListener("change", () => {
+    if($("memoriExtra").checked) $("memoriKabelExtra").checked = false;
+  });
+  $("memoriKabelExtra").addEventListener("change", () => {
+    if($("memoriKabelExtra").checked) $("memoriExtra").checked = false;
+  });
+
   function hitung(){
     const hari = Math.max(1, parseInt($("hari").value) || 1);
     const perHari = hargaPerHari(hari);
     let total = perHari * hari;
     const hemat = (HARGA_KAMERA - perHari) * hari;
     if($("tripodExtra").checked) total += HARGA_TRIPOD * hari;
+    if($("memoriExtra").checked) total += HARGA_MEMORI * hari;
+    if($("memoriKabelExtra").checked) total += HARGA_MEMORI_KABEL * hari;
     tween(total);
     $("hemat").textContent = hemat > 0 ? `Hemat ${rp(hemat)} (${rp(perHari)}/hari)` : "";
     return {hari, total, hemat};
   }
-  ["hari","tripodExtra"].forEach(id => $(id).addEventListener("input", hitung));
+  ["hari","tripodExtra","memoriExtra","memoriKabelExtra"].forEach(id => $(id).addEventListener("input", hitung));
 
   $("kirim").addEventListener("click", () => {
     const {hari,total,hemat} = hitung();
     const nama = $("nama").value.trim() || "-";
     const tgl  = $("tgl").value || "-";
+    const memoriInfo = $("memoriKabelExtra").checked
+      ? "Ya (+ kabel pindah foto)"
+      : ($("memoriExtra").checked ? "Ya (memory saja)" : "Tidak");
     const msg =
 `Halo, saya mau sewa kamera.
 Nama: ${nama}
@@ -356,6 +384,7 @@ Tanggal ambil: ${tgl}
 Lama sewa: ${hari} hari
 Lensa: ${$("lensa").value}
 Tripod tambahan: ${$("tripodExtra").checked ? "Ya" : "Tidak"}
+Memory tambahan: ${memoriInfo}
 Total estimasi: ${rp(total)}${hemat > 0 ? " (hemat " + rp(hemat) + ")" : ""}`;
     window.open(wa(msg), "_blank");
   });
