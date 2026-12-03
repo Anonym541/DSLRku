@@ -69,7 +69,7 @@
 
   /* CARDS */
   .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;transition:transform .3s,border-color .3s,box-shadow .3s}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;transition:transform .3s,border-color .3s,box-shadow .3s}
   .card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 20px 40px -20px rgba(37,99,235,.18)}
   .card h3{margin-bottom:6px}
   .price{font-size:2rem;font-weight:800;color:var(--accent)}
@@ -84,7 +84,9 @@
   .card ul{list-style:none;margin-top:14px}
   .card li{padding:6px 0 6px 26px;position:relative;color:#334155;border-top:1px solid var(--line)}
   .card li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:700}
-  .badge{display:inline-block;background:var(--accent);color:#ffffff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  .card-action{margin-top:auto;padding-top:18px}
+  .card-action .btn{width:100%;text-align:center}
+  .badge{display:inline-block;background:var(--accent);color:#ffffff;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:10px;align-self:flex-start}
   .card.featured{border-color:var(--accent);animation:glowcard 3s ease-in-out infinite alternate}
 
   /* ALAT */
@@ -101,8 +103,8 @@
   label{display:block;font-size:.9rem;color:var(--muted);margin:14px 0 6px}
   input,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#ffffff;color:var(--text);font-size:1rem;transition:border-color .2s,box-shadow .2s}
   input:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
-  .check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text);font-size:1rem}
-  .check input{width:auto}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text);font-size:1rem;cursor:pointer}
+  .check input{width:auto;cursor:pointer}
   .total{margin:22px 0 16px;padding:16px;border-radius:10px;background:#ffffff;border:1px dashed var(--accent);display:flex;justify-content:space-between;align-items:center}
   .total strong{font-size:1.5rem;color:var(--accent);font-variant-numeric:tabular-nums}
 
@@ -183,6 +185,7 @@
     <h2>Daftar Harga</h2>
     <p class="sub">Harga jelas, tanpa biaya tersembunyi.</p>
     <div class="grid">
+      <!-- ITEM 1: KAMERA -->
       <div class="card featured">
         <span class="badge">PAKET UTAMA</span>
         <h3>Sewa Kamera Canon 650D</h3>
@@ -201,7 +204,12 @@
           <li>Adapter / card reader pemindah foto</li>
           <li>2 baterai + charger</li>
         </ul>
+        <div class="card-action">
+          <a href="#pesan" class="btn btn-primary" data-pilih="kamera">Pesan Kamera (Rp130.000/hari)</a>
+        </div>
       </div>
+
+      <!-- ITEM 2: TRIPOD -->
       <div class="card">
         <h3>Sewa Tripod</h3>
         <div class="price">Rp10.000 <small>/ hari</small></div>
@@ -209,19 +217,26 @@
           <li>Tripod saja, tanpa kamera</li>
           <li>Cocok untuk kamera atau HP</li>
         </ul>
+        <div class="card-action">
+          <a href="#pesan" class="btn btn-primary" data-pilih="tripod">Pesan Tripod (Rp10.000/hari)</a>
+        </div>
       </div>
+
+      <!-- ITEM 3: MEMORY CARD -->
       <div class="card">
         <h3>Sewa Memory Card</h3>
-        <div class="price">Rp10.000 <small>/ hari</small></div>
-        <div class="tier">
-          <div><span>Memory saja</span><b>Rp10.000 /hari</b></div>
-          <div><span>+ Kabel pindah foto</span><b>Rp15.000 /hari</b></div>
-        </div>
+        <div class="price"><span id="cardMemoriPrice">Rp10.000</span> <small>/ hari</small></div>
         <ul>
           <li>Memory card 64GB saja, tanpa kamera</li>
-          <li>Opsional tambah kabel/adapter pemindah foto</li>
+          <li>Cocok untuk kamera atau perangkat lain</li>
         </ul>
+        <label class="check"><input type="checkbox" id="cardMemoriKabel"> Tambah kabel pindah foto (+Rp5.000/hari)</label>
+        <div class="card-action">
+          <a href="#pesan" class="btn btn-primary" id="btnCardMemori" data-pilih="memori">Pesan Memory (Rp10.000/hari)</a>
+        </div>
       </div>
+
+      <!-- ITEM 4: RECOVERY -->
       <div class="card">
         <h3>Recovery Foto Terhapus</h3>
         <div class="price"><span class="coret">Rp100.000</span>Rp70.000<span class="disc">DISKON 30%</span></div>
@@ -229,6 +244,9 @@
           <li>Foto terhapus / memory card error</li>
           <li>Hasil dipindah ke flashdisk atau dikirim online</li>
         </ul>
+        <div class="card-action">
+          <a href="#" class="btn btn-primary" id="btnCardRecovery">Pesan Recovery (Rp70.000)</a>
+        </div>
       </div>
     </div>
   </div>
@@ -256,6 +274,13 @@
     <h2>Pesan Sewa</h2>
     <p class="sub">Isi data, total harga dihitung otomatis, lalu lanjut ke WhatsApp.</p>
     <div class="box">
+      <label for="paket">Item yang disewa</label>
+      <select id="paket">
+        <option value="kamera">Sewa Kamera Canon 650D (mulai Rp130.000/hari)</option>
+        <option value="tripod">Sewa Tripod Saja (Rp10.000/hari)</option>
+        <option value="memori">Sewa Memory Card 64GB Saja (Rp10.000/hari)</option>
+      </select>
+
       <label for="nama">Nama</label>
       <input id="nama" type="text" placeholder="Nama kamu">
 
@@ -265,15 +290,17 @@
       <label for="hari">Lama sewa (hari)</label>
       <input id="hari" type="number" min="1" value="1">
 
-      <label for="lensa">Pilih lensa</label>
-      <select id="lensa">
-        <option>Lensa 50mm</option>
-        <option>Sigma 18-200mm</option>
-      </select>
+      <div id="opsiLensa">
+        <label for="lensa">Pilih lensa</label>
+        <select id="lensa">
+          <option>Lensa 50mm</option>
+          <option>Sigma 18-200mm</option>
+        </select>
+      </div>
 
-      <label class="check"><input type="checkbox" id="tripodExtra"> Tambah tripod terpisah (+Rp10.000/hari)</label>
-      <label class="check"><input type="checkbox" id="memoriExtra"> Tambah memory card saja (+Rp10.000/hari)</label>
-      <label class="check"><input type="checkbox" id="memoriKabelExtra"> Tambah memory card + kabel pindah foto (+Rp15.000/hari)</label>
+      <label class="check" id="wrapTripodExtra"><input type="checkbox" id="tripodExtra"> Tambah tripod terpisah (+Rp10.000/hari)</label>
+      <label class="check" id="wrapMemoriExtra"><input type="checkbox" id="memoriExtra"> Tambah memory card terpisah (+Rp10.000/hari)</label>
+      <label class="check" id="wrapKabelExtra"><input type="checkbox" id="kabelExtra"> Tambah kabel pindah foto (+Rp5.000/hari)</label>
 
       <div class="total">
         <span>Total estimasi</span>
@@ -317,7 +344,7 @@
   const HARGA_KAMERA = 130000;          // harga normal per hari
   const HARGA_TRIPOD = 10000;           // per hari (tripod tambahan / terpisah)
   const HARGA_MEMORI = 10000;           // per hari (memory card saja)
-  const HARGA_MEMORI_KABEL = 15000;     // per hari (memory card + kabel pindah foto)
+  const HARGA_KABEL  = 5000;            // per hari (kabel pindah foto, total 15rb dg memori)
   // Harga kamera per hari sesuai lama sewa: [minimal hari, harga per hari]
   // Urutkan dari hari terbesar ke terkecil.
   const TIER = [
@@ -349,53 +376,113 @@
     })(t0);
   }
 
-  $("memoriExtra").addEventListener("change", () => {
-    if($("memoriExtra").checked) $("memoriKabelExtra").checked = false;
+  /* Sinkron checkbox kabel pada kartu Sewa Memory Card */
+  $("cardMemoriKabel").addEventListener("change", () => {
+    const denganKabel = $("cardMemoriKabel").checked;
+    const harga = denganKabel ? (HARGA_MEMORI + HARGA_KABEL) : HARGA_MEMORI;
+    $("cardMemoriPrice").textContent = rp(harga);
+    $("btnCardMemori").textContent = `Pesan Memory (${rp(harga)}/hari)`;
+    if($("paket").value === "memori"){
+      $("kabelExtra").checked = denganKabel;
+      hitung();
+    }
   });
-  $("memoriKabelExtra").addEventListener("change", () => {
-    if($("memoriKabelExtra").checked) $("memoriExtra").checked = false;
+
+  function perbaruiTampilanForm(){
+    const paket = $("paket").value;
+    $("opsiLensa").style.display = paket === "kamera" ? "block" : "none";
+    $("wrapTripodExtra").style.display = paket === "tripod" ? "none" : "flex";
+    $("wrapMemoriExtra").style.display = paket === "memori" ? "none" : "flex";
+    $("wrapKabelExtra").style.display  = paket === "memori" ? "flex" : "none";
+    if(paket !== "memori") $("kabelExtra").checked = false;
+    if(paket === "tripod") $("tripodExtra").checked = false;
+    if(paket === "memori") $("memoriExtra").checked = false;
+    hitung();
+  }
+  $("paket").addEventListener("change", perbaruiTampilanForm);
+
+  /* Klik tombol pesan pada masing-masing card */
+  document.querySelectorAll("[data-pilih]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const jenis = btn.dataset.pilih;
+      $("paket").value = jenis;
+      if(jenis === "memori"){
+        $("kabelExtra").checked = $("cardMemoriKabel").checked;
+      }
+      perbaruiTampilanForm();
+    });
+  });
+
+  $("kabelExtra").addEventListener("change", () => {
+    if($("paket").value === "memori"){
+      $("cardMemoriKabel").checked = $("kabelExtra").checked;
+      const harga = $("cardMemoriKabel").checked ? (HARGA_MEMORI + HARGA_KABEL) : HARGA_MEMORI;
+      $("cardMemoriPrice").textContent = rp(harga);
+      $("btnCardMemori").textContent = `Pesan Memory (${rp(harga)}/hari)`;
+    }
   });
 
   function hitung(){
+    const paket = $("paket").value;
     const hari = Math.max(1, parseInt($("hari").value) || 1);
-    const perHari = hargaPerHari(hari);
-    let total = perHari * hari;
-    const hemat = (HARGA_KAMERA - perHari) * hari;
-    if($("tripodExtra").checked) total += HARGA_TRIPOD * hari;
-    if($("memoriExtra").checked) total += HARGA_MEMORI * hari;
-    if($("memoriKabelExtra").checked) total += HARGA_MEMORI_KABEL * hari;
+    let total = 0;
+    let hemat = 0;
+
+    if(paket === "kamera"){
+      const perHari = hargaPerHari(hari);
+      total = perHari * hari;
+      hemat = (HARGA_KAMERA - perHari) * hari;
+    } else if(paket === "tripod"){
+      total = HARGA_TRIPOD * hari;
+    } else if(paket === "memori"){
+      total = HARGA_MEMORI * hari;
+      if($("kabelExtra").checked) total += HARGA_KABEL * hari;
+    }
+
+    if($("tripodExtra").checked && paket !== "tripod") total += HARGA_TRIPOD * hari;
+    if($("memoriExtra").checked && paket !== "memori") total += HARGA_MEMORI * hari;
+
     tween(total);
-    $("hemat").textContent = hemat > 0 ? `Hemat ${rp(hemat)} (${rp(perHari)}/hari)` : "";
-    return {hari, total, hemat};
+    $("hemat").textContent = hemat > 0 ? `Hemat ${rp(hemat)} (${rp(hargaPerHari(hari))}/hari)` : "";
+    return {paket, hari, total, hemat};
   }
-  ["hari","tripodExtra","memoriExtra","memoriKabelExtra"].forEach(id => $(id).addEventListener("input", hitung));
+  ["hari","tripodExtra","memoriExtra","kabelExtra"].forEach(id => $(id).addEventListener("input", hitung));
 
   $("kirim").addEventListener("click", () => {
-    const {hari,total,hemat} = hitung();
+    const {paket, hari, total, hemat} = hitung();
     const nama = $("nama").value.trim() || "-";
     const tgl  = $("tgl").value || "-";
-    const memoriInfo = $("memoriKabelExtra").checked
-      ? "Ya (+ kabel pindah foto)"
-      : ($("memoriExtra").checked ? "Ya (memory saja)" : "Tidak");
-    const msg =
-`Halo, saya mau sewa kamera.
-Nama: ${nama}
-Tanggal ambil: ${tgl}
-Lama sewa: ${hari} hari
-Lensa: ${$("lensa").value}
-Tripod tambahan: ${$("tripodExtra").checked ? "Ya" : "Tidak"}
-Memory tambahan: ${memoriInfo}
-Total estimasi: ${rp(total)}${hemat > 0 ? " (hemat " + rp(hemat) + ")" : ""}`;
+    const namaPaket = {
+      kamera: "Sewa Kamera Canon 650D",
+      tripod: "Sewa Tripod Saja",
+      memori: "Sewa Memory Card 64GB"
+    }[paket];
+
+    let detail = `Item: ${namaPaket}\nNama: ${nama}\nTanggal ambil: ${tgl}\nLama sewa: ${hari} hari`;
+    if(paket === "kamera"){
+      detail += `\nLensa: ${$("lensa").value}`;
+      detail += `\nTripod tambahan: ${$("tripodExtra").checked ? "Ya" : "Tidak"}`;
+      detail += `\nMemory tambahan: ${$("memoriExtra").checked ? "Ya" : "Tidak"}`;
+    } else if(paket === "tripod"){
+      detail += `\nMemory tambahan: ${$("memoriExtra").checked ? "Ya" : "Tidak"}`;
+    } else if(paket === "memori"){
+      detail += `\nKabel pindah foto: ${$("kabelExtra").checked ? "Ya (+Rp5.000/hari)" : "Tidak"}`;
+      detail += `\nTripod tambahan: ${$("tripodExtra").checked ? "Ya" : "Tidak"}`;
+    }
+
+    const msg = `Halo, saya mau sewa.\n${detail}\nTotal estimasi: ${rp(total)}${hemat > 0 ? " (hemat " + rp(hemat) + ")" : ""}`;
     window.open(wa(msg), "_blank");
   });
 
-  $("waRecovery").href = wa("Halo, saya mau tanya jasa recovery foto di memory card.");
-  $("waFloat").href    = wa("Halo, saya mau tanya soal sewa kamera.");
-  $("waFoot").href     = wa("Halo!");
-  $("waFoot").textContent = "+" + NOMOR_WA;
-  $("yr").textContent  = new Date().getFullYear();
+  const linkWaRecovery = wa("Halo, saya mau tanya jasa recovery foto di memory card (Rp70.000).");
+  $("waRecovery").href      = linkWaRecovery;
+  $("btnCardRecovery").href = linkWaRecovery;
+  $("waFloat").href         = wa("Halo, saya mau tanya soal sewa kamera.");
+  $("waFoot").href          = wa("Halo!");
+  $("waFoot").textContent   = "+" + NOMOR_WA;
+  $("yr").textContent       = new Date().getFullYear();
   $("tgl").min = new Date().toISOString().split("T")[0];
-  hitung();
+  perbaruiTampilanForm();
 
   /* ====== ANIMASI SAAT SCROLL ====== */
   // tandai elemen yang akan muncul bertahap saat digulir
